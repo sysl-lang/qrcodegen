@@ -103,7 +103,7 @@ extern "sysl_qrcodegen_buffer_len" buffer_len(version: int) -> usize
 // The second reason to go through `encode_text` at all is that it is the only entry point that
 // *chooses* the mode: digits at ten bits per three, upper case at eleven per two, everything else a
 // byte each. Skipping it costs a numeric payload three times the space.
-extern "sysl_qrcodegen_encode_auto" encode_auto(data: *u8, len: usize,
+extern "sysl_qrcodegen_encode_auto" encode_auto(data: *const u8, len: usize,
                                                 scratch: *u8, scratch_len: usize, qrcode: *u8,
                                                 ecl: int, min_version: int, max_version: int,
                                                 mask: int, boost_ecl: bool) -> bool
@@ -133,7 +133,7 @@ struct Segment
 // **`temp` and `qrcode` must each be at least `buffer_len(max_version)` bytes and must not overlap.**
 // Both are scratch on entry and `temp` is scratch on exit; only `qrcode` means anything afterwards, and
 // only if the call answered `true`. A `false` means the text did not fit in `max_version` at `ecl`.
-extern "qrcodegen_encodeText" encode_text(text: *u8, temp: *u8, qrcode: *u8, ecl: int,
+extern "qrcodegen_encodeText" encode_text(text: *const u8, temp: *u8, qrcode: *u8, ecl: int,
                                           min_version: int, max_version: int,
                                           mask: int, boost_ecl: bool) -> bool
 
@@ -146,21 +146,21 @@ extern "qrcodegen_encodeBinary" encode_binary(data_and_temp: *u8, data_len: usiz
 
 // Encodes a prepared list of segments, choosing the smallest version that fits and raising `ecl` where
 // that is free. `temp` and `qrcode` are sized for `VERSION_MAX` here, since no maximum is given.
-extern "qrcodegen_encodeSegments" encode_segments(segs: *Segment, len: usize, ecl: int,
+extern "qrcodegen_encodeSegments" encode_segments(segs: *const Segment, len: usize, ecl: int,
                                                   temp: *u8, qrcode: *u8) -> bool
 
 // The same with the version range, mask and boost exposed. **A segment's `data` may point into `temp`**
 // — qrcodegen documents the aliasing as permitted — which is what lets a caller build segments in the
 // same buffer the encoder is about to reuse.
-extern "qrcodegen_encodeSegmentsAdvanced" encode_segments_advanced(segs: *Segment, len: usize, ecl: int,
+extern "qrcodegen_encodeSegmentsAdvanced" encode_segments_advanced(segs: *const Segment, len: usize, ecl: int,
                                                                    min_version: int, max_version: int,
                                                                    mask: int, boost_ecl: bool,
                                                                    temp: *u8, qrcode: *u8) -> bool
 
 // Whether a string can go in the denser modes. Numeric is the digits; alphanumeric is the digits,
 // upper case, space and eight punctuation marks.
-extern "qrcodegen_isNumeric" is_numeric(text: *u8) -> bool
-extern "qrcodegen_isAlphanumeric" is_alphanumeric(text: *u8) -> bool
+extern "qrcodegen_isNumeric" is_numeric(text: *const u8) -> bool
+extern "qrcodegen_isAlphanumeric" is_alphanumeric(text: *const u8) -> bool
 
 // How large a segment's own bit buffer must be. **Answers `usize::Max` on failure** rather than a
 // status, which is one of the two refusals in this header that are a sentinel value.
@@ -168,9 +168,9 @@ extern "qrcodegen_calcSegmentBufferSize" calc_segment_buffer_size(mode: int, num
 
 // The four factories. Each writes the encoded bits into `buf` — which the caller sizes with
 // `calc_segment_buffer_size` — and answers a `Segment` pointing at it.
-extern "qrcodegen_makeBytes" make_bytes(data: *u8, len: usize, buf: *u8) -> Segment
-extern "qrcodegen_makeNumeric" make_numeric(digits: *u8, buf: *u8) -> Segment
-extern "qrcodegen_makeAlphanumeric" make_alphanumeric(text: *u8, buf: *u8) -> Segment
+extern "qrcodegen_makeBytes" make_bytes(data: *const u8, len: usize, buf: *u8) -> Segment
+extern "qrcodegen_makeNumeric" make_numeric(digits: *const u8, buf: *u8) -> Segment
+extern "qrcodegen_makeAlphanumeric" make_alphanumeric(text: *const u8, buf: *u8) -> Segment
 
 // **`assignVal` is a C `long`, and `long` is the sysl alias whose width matches it on LP64** (`01`
 // §Integers) — which is every target sysl builds for. It is the one declaration here that rests on the
@@ -181,5 +181,5 @@ extern "qrcodegen_makeEci" make_eci(assign_val: long, buf: *u8) -> Segment
 // Reading a finished symbol. The side length is 21..177; a module is `true` for dark. **`get_module`
 // answers `false` for coordinates outside the symbol** rather than refusing, so it is safe to sweep a
 // larger area than the code occupies — which is what drawing one with a quiet zone does.
-extern "qrcodegen_getSize" get_size(qrcode: *u8) -> int
-extern "qrcodegen_getModule" get_module(qrcode: *u8, x: int, y: int) -> bool
+extern "qrcodegen_getSize" get_size(qrcode: *const u8) -> int
+extern "qrcodegen_getModule" get_module(qrcode: *const u8, x: int, y: int) -> bool

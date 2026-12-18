@@ -44,12 +44,12 @@ Name it in your project's `sysl.hocon` and `sysl build` fetches it:
 
 ```hocon
 dependencies {
-  qrcodegen { git = "github.com/sysl-lang/qrcodegen", version = "0.1.1" }
+  qrcodegen { git = "github.com/sysl-lang/qrcodegen", version = "0.1.2" }
 }
 ```
 
 The coordinate is an identity rather than a URL, so it carries no `https://`, and `version` is the
-tag `v0.1.1` here.
+tag `v0.1.2` here.
 
 Or point at it directly, which needs no fetching and is what this repository's own tests do:
 
